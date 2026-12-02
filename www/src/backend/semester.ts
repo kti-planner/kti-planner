@@ -51,6 +51,11 @@ export interface ScheduleChange {
     type: ScheduleChangeType;
 }
 
+const cacheLifetime = 10000;
+
+let cacheTimestamp: number | undefined;
+let cachedSemesters: Semester[] = [];
+
 export class Semester {
     id: string;
     year: number;
@@ -102,9 +107,19 @@ export class Semester {
     }
 
     static async fetchAll(): Promise<Semester[]> {
+        if (cacheTimestamp !== undefined && cacheTimestamp + cacheLifetime >= Date.now()) {
+            console.log('Returning semesters from cache');
+            return cachedSemesters;
+        }
+
+        console.log('Cache outdated.');
+
         const records = (await db.query<DbSemester>('SELECT * FROM semesters ORDER BY year DESC, type DESC')).rows;
 
-        return records.map(record => new Semester(record));
+        cachedSemesters = records.map(record => new Semester(record));
+        cacheTimestamp = Date.now();
+
+        return cachedSemesters;
     }
 
     static async create(data: SemesterCreateData): Promise<Semester> {
@@ -116,6 +131,8 @@ export class Semester {
         ).rows[0];
 
         assert(result);
+
+        cacheTimestamp = undefined;
 
         return new Semester(result);
     }
@@ -144,6 +161,8 @@ export class Semester {
             this.startDate,
             this.endDate,
         ]);
+
+        cacheTimestamp = undefined;
     }
 
     async delete(): Promise<void> {

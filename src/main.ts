@@ -15,7 +15,12 @@ app.disable('x-powered-by');
 
 app.use(requestLogger);
 
-app.use('/', express.static('www/dist/client/'));
+app.use(
+    '/',
+    express.static('www/dist/client/', {
+        maxAge: 60000,
+    }),
+);
 
 app.use((req, res, next) => {
     const locals = {
