@@ -17,11 +17,17 @@ export const POST: APIRoute = async ({ locals, session }) => {
 
     session.set('userId', null);
 
+    const nonce = await session.get('loginNonce');
+
+    if (typeof nonce !== 'string') {
+        return Response.json(null, { status: 400 });
+    }
+
     await session.regenerate();
 
     const user = await User.fetchByEmail(data.email);
 
-    if (user && (await user.checkPassword(data.password))) {
+    if (user && (await user.checkAuthResponse(data.response, nonce))) {
         session.set('userId', user.id);
 
         return Response.json(true, { status: 200 });

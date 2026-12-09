@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import bcrypt from 'bcryptjs';
+import { sha256Hex } from 'src/utils';
 import { langId } from '@components/frontend/lang';
-import { apiPost } from '@components/api';
+import { apiGet, apiPost } from '@components/api';
 import type { LoginApiData } from '@components/users/types';
 
-const { nextPage } = defineProps<{
+const { nextPage, nonce } = defineProps<{
     nextPage: string;
+    nonce: string;
 }>();
 
 const email = ref<string>('');
@@ -14,9 +17,19 @@ const password = ref<string>('');
 const loginFailed = ref<boolean>(false);
 
 async function submit() {
+    const emailValue = email.value.trim();
+    const salt = await apiGet<string>('/api/salt/', new URLSearchParams({ email: emailValue }));
+
+    if (salt === undefined) {
+        return;
+    }
+
+    const passwordHash = await bcrypt.hash(password.value, salt);
+    const response = await sha256Hex(nonce + passwordHash);
+
     const loginSuccess = await apiPost<boolean>('/api/login/', {
         email: email.value.trim(),
-        password: password.value,
+        response,
     } satisfies LoginApiData);
 
     if (loginSuccess === undefined) {

@@ -13,6 +13,7 @@ declare namespace App {
 
     interface SessionData {
         userId?: string | null;
+        loginNonce?: string | null;
     }
 }
 

@@ -2,9 +2,9 @@ import assert from 'node:assert';
 import { once } from 'node:events';
 import fs from 'node:fs';
 import { join } from 'node:path';
-import bcrypt from 'bcrypt';
+import bcrypt from 'bcryptjs';
 import { createCanvas } from 'canvas';
-import { env } from 'src/utils';
+import { env, sha256Hex } from 'src/utils';
 import { db } from '@backend/db';
 import type { UserDetailsData, UserPublicData } from '@components/users/types';
 
@@ -134,6 +134,17 @@ export class User {
 
     async checkPassword(password: string): Promise<boolean> {
         return this.passwordHash !== null && (await bcrypt.compare(password, this.passwordHash));
+    }
+
+    async checkAuthResponse(response: string, nonce: string): Promise<boolean> {
+        if (this.passwordHash === null) {
+            return false;
+        }
+
+        const expected = await sha256Hex(nonce + this.passwordHash);
+
+        console.log({ response, expected, nonce, hash: this.passwordHash });
+        return expected === response;
     }
 
     static async hashPassword(password: string): Promise<string> {
