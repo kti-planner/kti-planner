@@ -21,7 +21,7 @@ export const loginApiSchema = z.object({
 
 export type LoginApiData = z.input<typeof loginApiSchema>;
 
-export interface SaltApiData {
+export interface ChallengeApiData {
     salt: string;
     nonce: string;
 }

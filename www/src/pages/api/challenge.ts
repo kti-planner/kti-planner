@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import type { APIRoute } from 'astro';
 import bcrypt from 'bcryptjs';
 import { User } from '@backend/user';
-import type { SaltApiData } from '@components/users/types';
+import type { ChallengeApiData } from '@components/users/types';
 
 export const GET: APIRoute = async ({ url, session }) => {
     const email = url.searchParams.get('email');
@@ -18,9 +18,9 @@ export const GET: APIRoute = async ({ url, session }) => {
 
     if (!user || user.passwordHash === null) {
         const salt = await bcrypt.genSalt(10);
-        return Response.json({ nonce, salt } satisfies SaltApiData, { status: 200 });
+        return Response.json({ salt, nonce } satisfies ChallengeApiData, { status: 200 });
     }
 
     const salt = bcrypt.getSalt(user.passwordHash);
-    return Response.json({ salt, nonce } satisfies SaltApiData, { status: 200 });
+    return Response.json({ salt, nonce } satisfies ChallengeApiData, { status: 200 });
 };

@@ -4,7 +4,7 @@ import bcrypt from 'bcryptjs';
 import { sha256Hex } from 'src/utils';
 import { langId } from '@components/frontend/lang';
 import { apiGet, apiPost } from '@components/api';
-import type { LoginApiData, SaltApiData } from '@components/users/types';
+import type { ChallengeApiData, LoginApiData } from '@components/users/types';
 
 const { nextPage } = defineProps<{
     nextPage: string;
@@ -17,17 +17,17 @@ const loginFailed = ref<boolean>(false);
 
 async function submit() {
     const emailValue = email.value.trim();
-    const saltResponse = await apiGet<SaltApiData>('/api/salt/', new URLSearchParams({ email: emailValue }));
+    const challenge = await apiGet<ChallengeApiData>('/api/challenge/', new URLSearchParams({ email: emailValue }));
 
-    if (saltResponse === undefined) {
+    if (challenge === undefined) {
         return;
     }
 
-    const passwordHash = await bcrypt.hash(password.value, saltResponse.salt);
-    const response = await sha256Hex(saltResponse.nonce + passwordHash);
+    const passwordHash = await bcrypt.hash(password.value, challenge.salt);
+    const response = await sha256Hex(challenge.nonce + passwordHash);
 
     const loginSuccess = await apiPost<boolean>('/api/login/', {
-        email: email.value.trim(),
+        email: emailValue,
         response,
     } satisfies LoginApiData);
 
