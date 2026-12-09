@@ -1,8 +1,10 @@
+import crypto from 'node:crypto';
 import type { APIRoute } from 'astro';
 import bcrypt from 'bcryptjs';
 import { User } from '@backend/user';
+import type { SaltApiData } from '@components/users/types';
 
-export const GET: APIRoute = async ({ url }) => {
+export const GET: APIRoute = async ({ url, session }) => {
     const email = url.searchParams.get('email');
 
     if (email === null) {
@@ -10,12 +12,15 @@ export const GET: APIRoute = async ({ url }) => {
     }
 
     const user = await User.fetchByEmail(email);
+    const nonce = crypto.randomBytes(32).toString('base64url');
+
+    session?.set('loginNonce', nonce);
 
     if (!user || user.passwordHash === null) {
         const salt = await bcrypt.genSalt(10);
-        return Response.json(salt, { status: 200 });
+        return Response.json({ nonce, salt } satisfies SaltApiData, { status: 200 });
     }
 
     const salt = bcrypt.getSalt(user.passwordHash);
-    return Response.json(salt, { status: 200 });
+    return Response.json({ salt, nonce } satisfies SaltApiData, { status: 200 });
 };

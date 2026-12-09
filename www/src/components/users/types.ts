@@ -21,6 +21,11 @@ export const loginApiSchema = z.object({
 
 export type LoginApiData = z.input<typeof loginApiSchema>;
 
+export interface SaltApiData {
+    salt: string;
+    nonce: string;
+}
+
 const userRoleSchema = z.enum(['teacher', 'admin']);
 
 export const userCreateApiSchema = z.object({

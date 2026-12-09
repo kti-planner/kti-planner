@@ -23,6 +23,8 @@ export const POST: APIRoute = async ({ locals, session }) => {
         return Response.json(null, { status: 400 });
     }
 
+    session.set('loginNonce', null);
+
     await session.regenerate();
 
     const user = await User.fetchByEmail(data.email);
