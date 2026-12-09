@@ -143,7 +143,6 @@ export class User {
 
         const expected = await sha256Hex(nonce + this.passwordHash);
 
-        console.log({ response, expected, nonce, hash: this.passwordHash });
         return expected === response;
     }
 
