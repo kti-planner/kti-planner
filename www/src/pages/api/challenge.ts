@@ -16,7 +16,8 @@ export const GET: APIRoute = async ({ url, session }) => {
 
     session?.set('loginNonce', nonce);
 
-    if (!user || user.passwordHash === null) {
+    // eslint-disable-next-line @typescript-eslint/prefer-optional-chain
+    if (user === null || user.passwordHash === null) {
         const salt = await bcrypt.genSalt(10);
         return Response.json({ salt, nonce } satisfies ChallengeApiData, { status: 200 });
     }
