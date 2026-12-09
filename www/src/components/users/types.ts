@@ -16,10 +16,15 @@ export interface UserDetailsData {
 
 export const loginApiSchema = z.object({
     email: z.string(),
-    password: z.string(),
+    response: z.string(),
 });
 
 export type LoginApiData = z.input<typeof loginApiSchema>;
+
+export interface ChallengeApiData {
+    salt: string;
+    nonce: string;
+}
 
 const userRoleSchema = z.enum(['teacher', 'admin']);
 

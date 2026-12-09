@@ -160,3 +160,11 @@ function maxLightnessForWhiteText(
 
     return Math.round(low * 1000) / 1000; // return with milli-percent precision
 }
+
+export async function sha256Hex(text: string): Promise<string> {
+    const encoder = new TextEncoder();
+    const buffer = await crypto.subtle.digest('SHA-256', encoder.encode(text));
+    return Array.from(new Uint8Array(buffer))
+        .map(b => b.toString(16).padStart(2, '0'))
+        .join('');
+}
